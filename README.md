@@ -27,15 +27,19 @@ Ela é só para assistir: o teclado, o mouse e a área de transferência do seu 
 ## Instalação
 
 Você precisa de macOS, Node 22 ou mais recente, git e Google Chrome. O macOS é exigência só do login:
-[Windows e Linux](https://github.com/goul4rt/rustdesk-mcp/issues) estão na lista de issues.
+Windows e Linux dependem da [issue #1](https://github.com/goul4rt/rustdesk-mcp/issues/1).
 
-### 1. Entrar no RustDesk (uma vez só)
+### 1. Instalar e entrar no RustDesk
 
 ```bash
-npx -y github:goul4rt/rustdesk-mcp login
+npm install -g --allow-git=root github:goul4rt/rustdesk-mcp
+rustdesk-mcp login
 ```
 
-Entre com Google ou GitHub. É grátis, e o servidor público do RustDesk exige isso de quem controla. O login fica em
+O `--allow-git=root` é necessário a partir do npm 12, que bloqueia pacotes vindos do git por padrão. Para atualizar,
+rode o primeiro comando de novo.
+
+O login é uma vez só. Entre com Google ou GitHub. É grátis, e o servidor público do RustDesk exige isso de quem controla. O login fica em
 `~/.rustdesk-mcp/`, num perfil de Chrome separado do seu.
 
 ### 2. Informar o PC remoto
@@ -56,22 +60,22 @@ Variáveis de ambiente com os mesmos nomes têm prioridade sobre ele.
 **Claude Code**
 
 ```bash
-claude mcp add rustdesk --scope user -- npx -y github:goul4rt/rustdesk-mcp
+claude mcp add rustdesk --scope user -- rustdesk-mcp
 ```
 
 **Codex**
 
 ```bash
-codex mcp add rustdesk -- npx -y github:goul4rt/rustdesk-mcp
+codex mcp add rustdesk -- rustdesk-mcp
 ```
 
-Em `~/.codex/config.toml`, dentro de `[mcp_servers.rustdesk]`, aumente os limites de tempo:
-`startup_timeout_sec = 60` e, se for conectar sem senha, `tool_timeout_sec = 180`.
+Se for conectar sem senha, ponha `tool_timeout_sec = 180` em `[mcp_servers.rustdesk]`, no `~/.codex/config.toml`, para
+dar tempo de alguém aceitar no PC remoto.
 
 **Gemini CLI**
 
 ```bash
-gemini mcp add --scope user rustdesk npx -y github:goul4rt/rustdesk-mcp
+gemini mcp add --scope user rustdesk rustdesk-mcp
 ```
 
 **OpenCode**, no `opencode.json`:
@@ -81,7 +85,7 @@ gemini mcp add --scope user rustdesk npx -y github:goul4rt/rustdesk-mcp
   "mcp": {
     "rustdesk": {
       "type": "local",
-      "command": ["npx", "-y", "github:goul4rt/rustdesk-mcp"]
+      "command": ["rustdesk-mcp"]
     }
   }
 }
@@ -93,12 +97,13 @@ gemini mcp add --scope user rustdesk npx -y github:goul4rt/rustdesk-mcp
 {
   "mcpServers": {
     "rustdesk": {
-      "command": "npx",
-      "args": ["-y", "github:goul4rt/rustdesk-mcp"]
+      "command": "rustdesk-mcp"
     }
   }
 }
 ```
+
+Se o agente não encontrar o comando, use o caminho completo que `which rustdesk-mcp` mostra.
 
 Depois é só pedir: *"conecte no PC remoto e me diga o que está na tela"*.
 

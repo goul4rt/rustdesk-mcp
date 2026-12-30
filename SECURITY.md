@@ -1,6 +1,6 @@
 # Segurança
 
-Correções saem sempre na `main`, que é a versão instalada pelo `npx`.
+Correções saem sempre na `main`, que é a versão instalada pelo `npm install -g`.
 
 ## Reportar uma vulnerabilidade
 

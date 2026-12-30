@@ -15,7 +15,7 @@ import { HOME, PROFILE, WEB_CLIENT } from './profile.mjs'
 
 if (process.argv[2] === 'login') process.exit(await login())
 
-// Vale o primeiro que definir a variável: ambiente, .env desta pasta (clone), ~/.rustdesk-mcp/.env (npx).
+// Vale o primeiro que definir a variável: ambiente, .env desta pasta (clone), ~/.rustdesk-mcp/.env (instalado).
 for (const file of [fileURLToPath(new URL('.env', import.meta.url)), join(HOME, '.env')])
   if (existsSync(file)) process.loadEnvFile(file)
 
