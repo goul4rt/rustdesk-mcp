@@ -10,7 +10,12 @@ const MODS = { ctrl: 'ctrl', control: 'ctrl', alt: 'alt', option: 'alt', shift: 
 
 export function parseChord(chord) {
   const parts = chord.toLowerCase().split('+').map(p => p.trim())
-  const last = parts.pop()
+  let last = parts.pop()
+  // "ctrl++" gera dois vazios no fim (o separador e a tecla "+"); "ctrl+" gera só um.
+  if (!last && parts.at(-1) === '') {
+    parts.pop()
+    last = '+'
+  }
   const name = KEYS[last] ?? (/^[a-z0-9]$/.test(last) ? `VK_${last.toUpperCase()}` : last.length === 1 ? last : null)
   if (!name) throw new Error(`Tecla desconhecida: "${last}"`)
   const ev = { name, down: 'false', press: 'true' }
