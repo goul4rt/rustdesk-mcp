@@ -3,10 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "MCP que controla um PC remoto pelo cliente web do RustDesk",
+  "description": "Servidor MCP que permite a agentes de IA ver e controlar a tela de um PC remoto pelo RustDesk",
+  "license": "MIT",
+  "repository": "github:goul4rt/rustdesk-mcp",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "rustdesk-mcp": "server.mjs"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "login": "node login.mjs"
+    "login": "node server.mjs login",
+    "check": "node --test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

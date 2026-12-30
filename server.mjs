@@ -1,17 +1,23 @@
+#!/usr/bin/env node
 // MCP que controla um PC remoto pelo cliente web oficial do RustDesk.
 // A página roda numa janela do Chrome que o usuário acompanha; falamos com ela pela mesma ponte JS que a UI Flutter usa
 // (setByName + callbacks onRgba/onGlobalEvent), sem clicar na interface.
 import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { chromium } from 'playwright-core'
 import { z } from 'zod'
-import { PROFILE, WEB_CLIENT } from './profile.mjs'
+import { parseChord } from './keys.mjs'
+import { login } from './login.mjs'
+import { HOME, PROFILE, WEB_CLIENT } from './profile.mjs'
 
-const ROOT = fileURLToPath(new URL('.', import.meta.url))
-const envFile = fileURLToPath(new URL('.env', import.meta.url))
-if (existsSync(envFile)) process.loadEnvFile(envFile)
+if (process.argv[2] === 'login') process.exit(await login())
+
+// Vale o primeiro que definir a variável: ambiente, .env desta pasta (clone), ~/.rustdesk-mcp/.env (npx).
+for (const file of [fileURLToPath(new URL('.env', import.meta.url)), join(HOME, '.env')])
+  if (existsSync(file)) process.loadEnvFile(file)
 
 const MAX_EDGE = 1568 // maior lado da imagem enviada ao modelo
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -52,7 +58,7 @@ function installBridge() {
     ctx.arc(s.pointer.x - d.x, s.pointer.y - d.y, d.width / 110, 0, 2 * Math.PI)
     ctx.stroke()
   }
-  // Mostra na janela o que o Claude está fazendo; o marcador não entra nos screenshots.
+  // Mostra na janela o que o agente está fazendo; o marcador não entra nos screenshots.
   s.show = (text, pointer) => {
     bar.textContent = text
     if (pointer) s.pointer = pointer
@@ -118,7 +124,7 @@ const send = (name, value) =>
   page.evaluate(([n, v]) => window.setByName(n, v), [name, typeof value === 'string' ? value : JSON.stringify(value ?? '')])
 
 const show = (text, p) =>
-  page.evaluate(([t, q]) => window.__rd.show(t, q), [`Claude: ${text}`, p && { x: +p.x, y: +p.y }])
+  page.evaluate(([t, q]) => window.__rd.show(t, q), [`Agente: ${text}`, p && { x: +p.x, y: +p.y }])
 
 const state = () =>
   page.evaluate(() => {
@@ -152,7 +158,7 @@ async function connect(id) {
     channel: 'chrome', headless: false, viewport: null, args: ['--mute-audio', '--window-size=1280,860'],
   }).catch(e => {
     if (/existing browser session|ProcessSingleton|already in use/i.test(e.message))
-      throw new Error('O perfil do RustDesk já está aberto em outra janela (login ou outra sessão do Claude). Feche-a e tente de novo.')
+      throw new Error('O perfil do RustDesk já está aberto em outra janela (login ou outro agente conectado). Feche-a e tente de novo.')
     throw e
   })
   page = browser.pages()[0] ?? await browser.newPage()
@@ -182,7 +188,7 @@ async function connect(id) {
     const fatal = s.msg && /^(error|input-password|re-input-password|input-2fa|insecure-connection)/.test(s.msg.type)
     if (fatal) {
       if (/log in/i.test(s.msg.text))
-        throw new Error(`O servidor público do RustDesk exige login (grátis, uma vez só). Peça ao usuário para rodar: npm --prefix "${ROOT}" run login`)
+        throw new Error(`O servidor público do RustDesk exige login (grátis, uma vez só). Peça ao usuário para rodar: node "${fileURLToPath(import.meta.url)}" login`)
       // Nunca aceitamos conexão sem criptografia ponta a ponta: melhor falhar do que enviar a senha.
       throw new Error(`${s.msg.type}: ${s.msg.title} ${s.msg.text}`.trim())
     }
@@ -199,28 +205,6 @@ async function toRemote(x, y) {
   if (px < 0 || py < 0 || px >= d.width || py >= d.height)
     throw new Error(`(${x}, ${y}) está fora da tela (${Math.round(d.width / scale)}x${Math.round(d.height / scale)})`)
   return { x: String(d.x + px), y: String(d.y + py) }
-}
-
-const KEYS = {
-  enter: 'VK_RETURN', return: 'VK_RETURN', esc: 'VK_ESCAPE', escape: 'VK_ESCAPE', tab: 'VK_TAB', space: 'VK_SPACE',
-  backspace: 'VK_BACK', delete: 'VK_DELETE', insert: 'VK_INSERT', home: 'VK_HOME', end: 'VK_END',
-  pageup: 'VK_PRIOR', pagedown: 'VK_NEXT', up: 'VK_UP', down: 'VK_DOWN', left: 'VK_LEFT', right: 'VK_RIGHT',
-  printscreen: 'VK_SNAPSHOT', win: 'Meta', cmd: 'Meta', meta: 'Meta',
-  ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i + 1}`, `VK_F${i + 1}`])),
-}
-const MODS = { ctrl: 'ctrl', control: 'ctrl', alt: 'alt', option: 'alt', shift: 'shift', win: 'command', cmd: 'command', meta: 'command' }
-
-function parseChord(chord) {
-  const parts = chord.toLowerCase().split('+').map(p => p.trim())
-  const last = parts.pop()
-  const name = KEYS[last] ?? (/^[a-z0-9]$/.test(last) ? `VK_${last.toUpperCase()}` : last.length === 1 ? last : null)
-  if (!name) throw new Error(`Tecla desconhecida: "${last}"`)
-  const ev = { name, down: 'false', press: 'true' }
-  for (const m of parts) {
-    if (!MODS[m]) throw new Error(`Modificador desconhecido: "${m}"`)
-    ev[MODS[m]] = 'true'
-  }
-  return ev
 }
 
 async function screenshot(region) {
@@ -260,7 +244,7 @@ tool('connect', 'Conecta ao PC remoto e devolve a tela. Sem senha no .env, esper
   { id: z.string().optional().describe('ID do RustDesk; padrão: RUSTDESK_ID do .env') },
   async ({ id }) => {
     const target = (id ?? process.env.RUSTDESK_ID ?? '').replace(/\s/g, '')
-    if (!target) throw new Error('Informe o id ou defina RUSTDESK_ID no .env')
+    if (!target) throw new Error('Informe o id ou defina RUSTDESK_ID em ~/.rustdesk-mcp/.env')
     try {
       // A primeira negociação WebRTC/relay às vezes expira. Só repete erro de rede, nunca senha recusada.
       const s = await connect(target).catch(e => {

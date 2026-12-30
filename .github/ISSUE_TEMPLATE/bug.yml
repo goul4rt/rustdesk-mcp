@@ -1,0 +1,39 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Antes de enviar:** tire o ID do RustDesk, senhas e dados que apareçam na tela remota."
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que aconteceu
+      description: O que você pediu, o que esperava e o que veio. Inclua a mensagem de erro.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+    validations:
+      required: true
+  - type: input
+    id: agente
+    attributes:
+      label: Agente e versão
+      placeholder: Claude Code 2.1, Codex 0.180...
+    validations:
+      required: true
+  - type: input
+    id: local
+    attributes:
+      label: Seu sistema e versão do Node
+      placeholder: macOS 27, Node 22
+    validations:
+      required: true
+  - type: input
+    id: remoto
+    attributes:
+      label: Sistema do PC remoto e versão do RustDesk
+      placeholder: Windows 11, RustDesk 1.4

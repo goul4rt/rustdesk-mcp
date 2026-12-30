@@ -1,61 +1,106 @@
 # rustdesk-mcp
 
-Servidor [MCP](https://modelcontextprotocol.io) que permite a um agente de IA, como o Claude, ver e controlar a tela de
-um PC remoto pelo [RustDesk](https://rustdesk.com). O agente recebe screenshots e usa mouse e teclado.
+[![CI](https://github.com/goul4rt/rustdesk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/goul4rt/rustdesk-mcp/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow.svg)](./LICENSE)
+[![PRs bem-vindos](https://img.shields.io/badge/PRs-bem--vindos-brightgreen.svg)](./CONTRIBUTING.md)
+
+Servidor [MCP](https://modelcontextprotocol.io) que permite a um agente de IA ver e controlar a tela de um PC remoto pelo
+[RustDesk](https://rustdesk.com). O agente recebe screenshots e usa mouse e teclado. Funciona com Claude Code, Codex,
+Gemini CLI, Cursor, OpenCode e outros clientes MCP que rodem servidores locais.
 
 No PC remoto basta o RustDesk aberto: não é preciso instalar agente, script nem servidor MCP lá. Do seu lado, o
 servidor usa o cliente web oficial (<https://rustdesk.com/web/>) numa janela do Chrome.
+
+> **EN:** MCP server that lets AI agents see and control a remote PC through RustDesk's official web client. The remote
+> side only needs RustDesk running. Works with any MCP client that supports local (stdio) servers.
 
 ## Para que serve
 
 - Operar programas com interface gráfica que não têm API nem linha de comando.
 - Executar tarefas em outro computador descrevendo o que você quer em linguagem natural.
-- Ler o que está na tela remota, com zoom para textos pequenos, e navegar entre vários monitores.
+- Ler o que está na tela remota, com zoom para textos pequenos, e trocar entre vários monitores.
 
 Ao conectar, abre uma janela com a tela remota ao vivo, a ação em andamento e um círculo no último clique.
 Ela é só para assistir: o teclado, o mouse e a área de transferência do seu computador não passam por ela.
 **Fechar a janela encerra a sessão.**
 
-## Requisitos
+## Instalação
 
-- Node 22 ou mais recente.
-- Google Chrome.
-- macOS para o `npm run login`, que usa o caminho do Chrome nesse sistema. Em outro, ajuste a constante `CHROME` em `login.mjs`.
-- RustDesk aberto no PC remoto.
+Você precisa de macOS, Node 22 ou mais recente, git e Google Chrome. O macOS é exigência só do login:
+[Windows e Linux](https://github.com/goul4rt/rustdesk-mcp/issues) estão na lista de issues.
 
-## Instalar
+### 1. Entrar no RustDesk (uma vez só)
 
 ```bash
-git clone https://github.com/goul4rt/rustdesk-mcp.git
-cd rustdesk-mcp
-npm ci --ignore-scripts
-cp .env.example .env
-npm run login
+npx -y github:goul4rt/rustdesk-mcp login
 ```
 
-1. No `.env`, preencha `RUSTDESK_ID` e, se quiser, `RUSTDESK_PASSWORD`.
-   Sem senha, cada conexão espera até 2 min por um clique em "Aceitar" no PC remoto.
-2. No `npm run login`, entre com Google ou GitHub (grátis, uma vez só). O servidor público do RustDesk exige isso de quem controla.
-   O login fica em `~/.rustdesk-mcp/`, num perfil de Chrome separado do seu.
+Entre com Google ou GitHub. É grátis, e o servidor público do RustDesk exige isso de quem controla. O login fica em
+`~/.rustdesk-mcp/`, num perfil de Chrome separado do seu.
 
-Depois, registre o servidor no seu cliente MCP. No Claude Code:
+### 2. Informar o PC remoto
+
+Crie o arquivo `~/.rustdesk-mcp/.env`:
 
 ```bash
-claude mcp add rustdesk -- node /caminho/para/rustdesk-mcp/server.mjs
+RUSTDESK_ID=123456789
+# Opcional. Sem senha, cada conexão espera até 2 min por um clique em "Aceitar" no PC remoto.
+RUSTDESK_PASSWORD=
 ```
 
-Em clientes configurados por JSON:
+Se puser a senha, restrinja a leitura: `chmod 600 ~/.rustdesk-mcp/.env`. O arquivo vale para todos os agentes.
+Variáveis de ambiente com os mesmos nomes têm prioridade sobre ele.
+
+### 3. Registrar no seu agente
+
+**Claude Code**
+
+```bash
+claude mcp add rustdesk --scope user -- npx -y github:goul4rt/rustdesk-mcp
+```
+
+**Codex**
+
+```bash
+codex mcp add rustdesk -- npx -y github:goul4rt/rustdesk-mcp
+```
+
+Em `~/.codex/config.toml`, dentro de `[mcp_servers.rustdesk]`, aumente os limites de tempo:
+`startup_timeout_sec = 60` e, se for conectar sem senha, `tool_timeout_sec = 180`.
+
+**Gemini CLI**
+
+```bash
+gemini mcp add --scope user rustdesk npx -y github:goul4rt/rustdesk-mcp
+```
+
+**OpenCode**, no `opencode.json`:
+
+```json
+{
+  "mcp": {
+    "rustdesk": {
+      "type": "local",
+      "command": ["npx", "-y", "github:goul4rt/rustdesk-mcp"]
+    }
+  }
+}
+```
+
+**Cursor** (`~/.cursor/mcp.json`) e outros clientes que usam `mcpServers`:
 
 ```json
 {
   "mcpServers": {
     "rustdesk": {
-      "command": "node",
-      "args": ["/caminho/para/rustdesk-mcp/server.mjs"]
+      "command": "npx",
+      "args": ["-y", "github:goul4rt/rustdesk-mcp"]
     }
   }
 }
 ```
+
+Depois é só pedir: *"conecte no PC remoto e me diga o que está na tela"*.
 
 ## Ferramentas
 
@@ -78,10 +123,21 @@ As coordenadas são sempre as do último screenshot de tela cheia. Cada ação d
 
 - Use apenas em computadores que você tem autorização para controlar.
 - Tudo que aparece na tela remota vai para o modelo como imagem.
-- A senha fica só no `.env`, que está no `.gitignore`.
+- O agente age com as permissões de quem está logado no PC remoto. Acompanhe a janela e mantenha a confirmação de ferramentas ligada no seu cliente.
 - O tráfego passa pelos servidores públicos do RustDesk, com criptografia ponta a ponta. Conexão sem ela é recusada.
 - O cliente web é uma prévia servida pelo rustdesk.com: se mudarem a ponte JS (`setByName`), o MCP quebra.
 - Sem suporte a 2FA, transferência de arquivos e terminal remoto.
 - No Windows, telas do UAC só respondem se o RustDesk estiver instalado como serviço.
+- Só um agente por vez: o perfil do Chrome não abre duas vezes.
 
-Projeto independente, sem vínculo com o RustDesk.
+Achou uma falha de segurança? Veja o [SECURITY.md](./SECURITY.md).
+
+## Contribuir
+
+Comece pelas issues marcadas como
+[good first issue](https://github.com/goul4rt/rustdesk-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+e pelo [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Licença
+
+[MIT](./LICENSE). Projeto independente, sem vínculo com o RustDesk.
