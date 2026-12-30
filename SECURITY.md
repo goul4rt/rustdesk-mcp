@@ -1,13 +1,13 @@
-# Segurança
+# Security
 
-Correções saem sempre na `main`, que é a versão instalada pelo `npm install -g`.
+Fixes always land on `main`, which is the version installed by `npm install -g`.
 
-## Reportar uma vulnerabilidade
+## Reporting a vulnerability
 
-Use o [formulário privado do GitHub](https://github.com/goul4rt/rustdesk-mcp/security/advisories/new).
-Não abra issue pública.
+Use [GitHub's private form](https://github.com/goul4rt/rustdesk-mcp/security/advisories/new), in English or Portuguese.
+Do not open a public issue.
 
-Interessam principalmente: vazamento da senha ou do login do RustDesk, entrada do usuário local chegando ao PC remoto pela
-janela, conexão aceita sem criptografia ponta a ponta e execução de código na máquina que roda o servidor.
+Of particular interest: leaks of the RustDesk password or login, local user input reaching the remote PC through the
+window, connections accepted without end-to-end encryption, and code execution on the machine running the server.
 
-Falhas do próprio RustDesk devem ir para o [projeto deles](https://github.com/rustdesk/rustdesk/security).
+Flaws in RustDesk itself should go to [their project](https://github.com/rustdesk/rustdesk/security).

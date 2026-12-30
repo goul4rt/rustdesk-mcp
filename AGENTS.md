@@ -1,24 +1,24 @@
-# Instruções para agentes que contribuem com este repositório
+# Instructions for agents contributing to this repository
 
-Vale para quem está **alterando o rustdesk-mcp**. Para usar o servidor, veja o `README.md`. As regras completas e o mapa
-dos arquivos estão no [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+This is for whoever is **changing rustdesk-mcp**. To use the server, see `README.md`. The full rules and the file map are
+in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 
-## Antes de abrir o PR
+## Before opening the PR
 
-1. `npm ci --ignore-scripts && npm run check` passa.
-2. Para bug que não depende de PC remoto, há um teste que falha na `main` e passa com a correção.
-3. Ferramenta nova ou renomeada: atualize a tabela do `README.md` e a lista em `test/server.test.mjs`.
-4. O PR diz o que foi testado com um PC remoto real e o que não foi ("não testado: ...").
+1. `npm ci --ignore-scripts && npm run check` passes.
+2. For a bug that does not depend on a remote PC, there is a test that fails on `main` and passes with the fix.
+3. New or renamed tool: update the table in `README.md` and `README.pt-BR.md`, and the list in `test/server.test.mjs`.
+4. The PR says what was tested with a real remote PC and what was not ("not tested: ...").
 
-## Cuidados
+## Careful
 
-- Não chame `connect` em teste nem para experimentar sem o usuário pedir: ele abre o Chrome e controla um computador real.
-- Não leia nem mostre o conteúdo de `.env` ou de `~/.rustdesk-mcp/`: ali ficam a senha e o login.
-- `isolateFromUser`, `installBridge` e `grabFrame` são serializadas e rodam na página. Não use nelas nada do escopo do Node.
-- O stdout do servidor é o canal do MCP. Um `console.log` ali quebra o protocolo; use `console.error`.
-- Não afrouxe o isolamento da janela nem aceite conexão sem criptografia ponta a ponta.
+- Do not call `connect` in tests or to experiment unless the user asks: it opens Chrome and controls a real computer.
+- Do not read or show the contents of `.env` or `~/.rustdesk-mcp/`: the password and login are there.
+- `isolateFromUser`, `installBridge` and `grabFrame` are serialized and run in the page. Do not use anything from the Node scope in them.
+- The server's stdout is the MCP channel. A `console.log` there breaks the protocol; use `console.error`.
+- Do not loosen the window isolation or accept connections without end-to-end encryption.
 
-## Estilo
+## Style
 
-JavaScript puro (ESM, Node 22+), sem etapa de build. Sem ponto e vírgula, aspas simples. Textos e comentários em português
-do Brasil. Evite dependência nova quando o Node ou o Playwright já resolvem.
+Plain JavaScript (ESM, Node 22+), no build step. No semicolons, single quotes. Text and comments in English. Avoid new
+dependencies when Node or Playwright already solve it.

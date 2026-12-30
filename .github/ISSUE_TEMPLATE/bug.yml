@@ -1,39 +1,39 @@
 name: Bug
-description: Algo não funciona como deveria
+description: Something does not work as it should
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "**Antes de enviar:** tire o ID do RustDesk, senhas e dados que apareçam na tela remota."
+      value: "**Before submitting:** remove the RustDesk ID, passwords and any data shown on the remote screen. English or Portuguese are both fine."
   - type: textarea
-    id: problema
+    id: problem
     attributes:
-      label: O que aconteceu
-      description: O que você pediu, o que esperava e o que veio. Inclua a mensagem de erro.
+      label: What happened
+      description: What you asked for, what you expected and what you got. Include the error message.
     validations:
       required: true
   - type: textarea
-    id: passos
+    id: steps
     attributes:
-      label: Como reproduzir
+      label: How to reproduce
     validations:
       required: true
   - type: input
-    id: agente
+    id: agent
     attributes:
-      label: Agente e versão
+      label: Agent and version
       placeholder: Claude Code 2.1, Codex 0.180...
     validations:
       required: true
   - type: input
     id: local
     attributes:
-      label: Seu sistema e versão do Node
+      label: Your system and Node version
       placeholder: macOS 27, Node 22
     validations:
       required: true
   - type: input
-    id: remoto
+    id: remote
     attributes:
-      label: Sistema do PC remoto e versão do RustDesk
+      label: Remote PC system and RustDesk version
       placeholder: Windows 11, RustDesk 1.4

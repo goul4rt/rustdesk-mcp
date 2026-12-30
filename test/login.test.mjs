@@ -5,10 +5,10 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { countTokens } from '../login.mjs'
 
-test('conta só gravações de token não vazio', t => {
+test('counts only writes of a non-empty token', t => {
   const profile = mkdtempSync(join(tmpdir(), 'rustdesk-mcp-'))
   t.after(() => rmSync(profile, { recursive: true }))
-  assert.equal(countTokens(profile), 0) // perfil que ainda não existe
+  assert.equal(countTokens(profile), 0) // profile that does not exist yet
 
   const db = join(profile, 'Default', 'Local Storage', 'leveldb')
   mkdirSync(db, { recursive: true })

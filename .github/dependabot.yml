@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: monthly
     groups:
-      dependencias:
+      dependencies:
         patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /

@@ -1,11 +1,11 @@
-## O que muda e por quê
+## What changes and why
 
-<!-- Closes #N, só se resolver a issue inteira -->
+<!-- Closes #N, only if it resolves the whole issue -->
 
-## Como testei
+## How I tested it
 
-<!-- Comandos, sistema operacional e se usou um PC remoto real. O que não rodou: "não testado: ..." -->
+<!-- Commands, operating system and whether you used a real remote PC. For what you did not run: "not tested: ..." -->
 
-- [ ] `npm run check` passa
-- [ ] README atualizado, se mudou uma ferramenta ou a configuração
-- [ ] Sem ID, senha ou dados da tela remota no texto e nas imagens
+- [ ] `npm run check` passes
+- [ ] READMEs updated, if a tool or the setup changed
+- [ ] No ID, password or remote screen data in the text and images

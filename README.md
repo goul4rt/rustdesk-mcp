@@ -1,61 +1,60 @@
 # rustdesk-mcp
 
+**English** | [Português](./README.pt-BR.md)
+
 [![CI](https://github.com/goul4rt/rustdesk-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/goul4rt/rustdesk-mcp/actions/workflows/ci.yml)
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow.svg)](./LICENSE)
-[![PRs bem-vindos](https://img.shields.io/badge/PRs-bem--vindos-brightgreen.svg)](./CONTRIBUTING.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 
-Servidor [MCP](https://modelcontextprotocol.io) que permite a um agente de IA ver e controlar a tela de um PC remoto pelo
-[RustDesk](https://rustdesk.com). O agente recebe screenshots e usa mouse e teclado. Funciona com Claude Code, Codex,
-Gemini CLI, Cursor, OpenCode e outros clientes MCP que rodem servidores locais.
+An [MCP](https://modelcontextprotocol.io) server that lets an AI agent see and control the screen of a remote PC through
+[RustDesk](https://rustdesk.com). The agent receives screenshots and uses the mouse and keyboard. It works with Claude
+Code, Codex, Gemini CLI, Cursor, OpenCode and other MCP clients that run local servers.
 
-No PC remoto basta o RustDesk aberto: não é preciso instalar agente, script nem servidor MCP lá. Do seu lado, o
-servidor usa o cliente web oficial (<https://rustdesk.com/web/>) numa janela do Chrome.
+The remote PC only needs RustDesk open: there is no agent, script or MCP server to install there. On your side, the
+server uses the official web client (<https://rustdesk.com/web/>) in a Chrome window.
 
-> **EN:** MCP server that lets AI agents see and control a remote PC through RustDesk's official web client. The remote
-> side only needs RustDesk running. Works with any MCP client that supports local (stdio) servers.
+## What it is for
 
-## Para que serve
+- Operating programs with a graphical interface that have no API or command line.
+- Running tasks on another computer by describing what you want in plain language.
+- Reading what is on the remote screen, with zoom for small text, and switching between monitors.
 
-- Operar programas com interface gráfica que não têm API nem linha de comando.
-- Executar tarefas em outro computador descrevendo o que você quer em linguagem natural.
-- Ler o que está na tela remota, com zoom para textos pequenos, e trocar entre vários monitores.
+When it connects, a window opens with the live remote screen, the current action and a circle on the last click.
+It is view-only: your computer's keyboard, mouse and clipboard do not go through it.
+**Closing the window ends the session.**
 
-Ao conectar, abre uma janela com a tela remota ao vivo, a ação em andamento e um círculo no último clique.
-Ela é só para assistir: o teclado, o mouse e a área de transferência do seu computador não passam por ela.
-**Fechar a janela encerra a sessão.**
+## Installation
 
-## Instalação
+You need macOS, Node 22 or later, git and Google Chrome. Only the login requires macOS: Windows and Linux depend on
+[issue #1](https://github.com/goul4rt/rustdesk-mcp/issues/1).
 
-Você precisa de macOS, Node 22 ou mais recente, git e Google Chrome. O macOS é exigência só do login:
-Windows e Linux dependem da [issue #1](https://github.com/goul4rt/rustdesk-mcp/issues/1).
-
-### 1. Instalar e entrar no RustDesk
+### 1. Install and log in to RustDesk
 
 ```bash
 npm install -g --allow-git=root github:goul4rt/rustdesk-mcp
 rustdesk-mcp login
 ```
 
-O `--allow-git=root` é necessário a partir do npm 12, que bloqueia pacotes vindos do git por padrão. Para atualizar,
-rode o primeiro comando de novo.
+`--allow-git=root` is required from npm 12 on, which blocks packages from git by default. To update, run the first
+command again.
 
-O login é uma vez só. Entre com Google ou GitHub. É grátis, e o servidor público do RustDesk exige isso de quem controla. O login fica em
-`~/.rustdesk-mcp/`, num perfil de Chrome separado do seu.
+You only log in once. Use Google or GitHub. It is free, and RustDesk's public server requires it from the controlling
+side. The login is stored in `~/.rustdesk-mcp/`, in a Chrome profile separate from yours.
 
-### 2. Informar o PC remoto
+### 2. Set the remote PC
 
-Crie o arquivo `~/.rustdesk-mcp/.env`:
+Create the file `~/.rustdesk-mcp/.env`:
 
 ```bash
 RUSTDESK_ID=123456789
-# Opcional. Sem senha, cada conexão espera até 2 min por um clique em "Aceitar" no PC remoto.
+# Optional. Without a password, each connection waits up to 2 min for someone to click "Accept" on the remote PC.
 RUSTDESK_PASSWORD=
 ```
 
-Se puser a senha, restrinja a leitura: `chmod 600 ~/.rustdesk-mcp/.env`. O arquivo vale para todos os agentes.
-Variáveis de ambiente com os mesmos nomes têm prioridade sobre ele.
+If you set the password, restrict who can read the file: `chmod 600 ~/.rustdesk-mcp/.env`. It is shared by all your
+agents. Environment variables with the same names take priority over it.
 
-### 3. Registrar no seu agente
+### 3. Add it to your agent
 
 **Claude Code**
 
@@ -69,8 +68,8 @@ claude mcp add rustdesk --scope user -- rustdesk-mcp
 codex mcp add rustdesk -- rustdesk-mcp
 ```
 
-Se for conectar sem senha, ponha `tool_timeout_sec = 180` em `[mcp_servers.rustdesk]`, no `~/.codex/config.toml`, para
-dar tempo de alguém aceitar no PC remoto.
+If you connect without a password, set `tool_timeout_sec = 180` under `[mcp_servers.rustdesk]` in
+`~/.codex/config.toml`, so there is time for someone to accept on the remote PC.
 
 **Gemini CLI**
 
@@ -78,7 +77,7 @@ dar tempo de alguém aceitar no PC remoto.
 gemini mcp add --scope user rustdesk rustdesk-mcp
 ```
 
-**OpenCode**, no `opencode.json`:
+**OpenCode**, in `opencode.json`:
 
 ```json
 {
@@ -91,7 +90,7 @@ gemini mcp add --scope user rustdesk rustdesk-mcp
 }
 ```
 
-**Cursor** (`~/.cursor/mcp.json`) e outros clientes que usam `mcpServers`:
+**Cursor** (`~/.cursor/mcp.json`) and other clients that use `mcpServers`:
 
 ```json
 {
@@ -103,46 +102,46 @@ gemini mcp add --scope user rustdesk rustdesk-mcp
 }
 ```
 
-Se o agente não encontrar o comando, use o caminho completo que `which rustdesk-mcp` mostra.
+If the agent cannot find the command, use the full path shown by `which rustdesk-mcp`.
 
-Depois é só pedir: *"conecte no PC remoto e me diga o que está na tela"*.
+Then just ask: *"connect to the remote PC and tell me what is on the screen"*.
 
-## Ferramentas
+## Tools
 
-| Ferramenta | O que faz |
+| Tool | What it does |
 | --- | --- |
-| `connect` | Conecta ao PC remoto e devolve a tela |
-| `screenshot` | Captura a tela; com `region`, dá zoom num trecho |
-| `click` | Clica com o botão esquerdo, direito ou do meio, de 1 a 3 vezes |
-| `move` | Move o mouse sem clicar |
-| `drag` | Arrasta com o botão esquerdo |
-| `scroll` | Rola para cima ou para baixo |
-| `type` | Digita texto no campo em foco |
-| `key` | Pressiona uma tecla ou atalho, como `ctrl+c` ou `win+r` |
-| `switch_display` | Troca o monitor remoto |
-| `disconnect` | Encerra a sessão |
+| `connect` | Connects to the remote PC and returns the screen |
+| `screenshot` | Captures the screen; with `region`, zooms in on an area |
+| `click` | Clicks with the left, right or middle button, 1 to 3 times |
+| `move` | Moves the mouse without clicking |
+| `drag` | Drags with the left button |
+| `scroll` | Scrolls up or down |
+| `type` | Types text into the focused field |
+| `key` | Presses a key or shortcut, such as `ctrl+c` or `win+r` |
+| `switch_display` | Switches the remote monitor |
+| `disconnect` | Ends the session |
 
-As coordenadas são sempre as do último screenshot de tela cheia. Cada ação devolve a tela resultante.
+Coordinates always refer to the last full-screen screenshot. Every action returns the resulting screen.
 
-## Segurança e limites
+## Security and limits
 
-- Use apenas em computadores que você tem autorização para controlar.
-- Tudo que aparece na tela remota vai para o modelo como imagem.
-- O agente age com as permissões de quem está logado no PC remoto. Acompanhe a janela e mantenha a confirmação de ferramentas ligada no seu cliente.
-- O tráfego passa pelos servidores públicos do RustDesk, com criptografia ponta a ponta. Conexão sem ela é recusada.
-- O cliente web é uma prévia servida pelo rustdesk.com: se mudarem a ponte JS (`setByName`), o MCP quebra.
-- Sem suporte a 2FA, transferência de arquivos e terminal remoto.
-- No Windows, telas do UAC só respondem se o RustDesk estiver instalado como serviço.
-- Só um agente por vez: o perfil do Chrome não abre duas vezes.
+- Only use it on computers you are authorized to control.
+- Everything on the remote screen goes to the model as an image.
+- The agent acts with the permissions of whoever is logged in on the remote PC. Watch the window and keep tool confirmation on in your client.
+- Traffic goes through RustDesk's public servers, with end-to-end encryption. Connections without it are refused.
+- The web client is a preview served by rustdesk.com: if they change the JS bridge (`setByName`), this server breaks.
+- No support for 2FA, file transfer or remote terminal.
+- On Windows, UAC screens only respond if RustDesk is installed as a service.
+- One agent at a time: the Chrome profile cannot be opened twice.
 
-Achou uma falha de segurança? Veja o [SECURITY.md](./SECURITY.md).
+Found a security issue? See [SECURITY.md](./SECURITY.md).
 
-## Contribuir
+## Contributing
 
-Comece pelas issues marcadas como
+Start with the issues labeled
 [good first issue](https://github.com/goul4rt/rustdesk-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-e pelo [CONTRIBUTING.md](./CONTRIBUTING.md).
+and [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-## Licença
+## License
 
-[MIT](./LICENSE). Projeto independente, sem vínculo com o RustDesk.
+[MIT](./LICENSE). Independent project, not affiliated with RustDesk.

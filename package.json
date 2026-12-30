@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Servidor MCP que permite a agentes de IA ver e controlar a tela de um PC remoto pelo RustDesk",
+  "description": "MCP server that lets AI agents see and control the screen of a remote PC through RustDesk",
   "license": "MIT",
   "repository": "github:goul4rt/rustdesk-mcp",
   "engines": {

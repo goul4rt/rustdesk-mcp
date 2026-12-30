@@ -1,20 +1,20 @@
-# Contribuindo
+# Contributing
 
-Obrigado pelo interesse! Issues e PRs podem ser em português ou inglês.
+Thanks for your interest! Issues and PRs can be in English or Portuguese.
 
-## Reportar um problema ou sugerir algo
+## Reporting a problem or suggesting something
 
-Abra uma [issue](https://github.com/goul4rt/rustdesk-mcp/issues/new/choose). Antes de anexar um screenshot ou log,
-**tire o ID do RustDesk, senhas e qualquer dado que apareça na tela remota**. Falha de segurança não vai em issue pública:
-veja o [SECURITY.md](./SECURITY.md).
+Open an [issue](https://github.com/goul4rt/rustdesk-mcp/issues/new/choose). Before attaching a screenshot or log,
+**remove the RustDesk ID, passwords and any data shown on the remote screen**. Security issues do not go in public
+issues: see [SECURITY.md](./SECURITY.md).
 
-## Pegar uma issue
+## Picking up an issue
 
-- Comente na issue dizendo que vai fazer. A reserva vale **7 dias** sem PR aberto; depois disso ela volta a ficar livre.
-- Confira antes se não há PR aberto sobre o mesmo assunto.
-- Correção pequena pode ir direto para o PR. Ferramenta nova ou mudança grande de comportamento: abra a issue antes.
+- Comment on the issue saying you will do it. The reservation lasts **7 days** without an open PR; after that it is free again.
+- Check first that there is no open PR on the same subject.
+- Small fixes can go straight to a PR. For a new tool or a large change in behavior, open an issue first.
 
-## Preparar o ambiente
+## Setting up
 
 ```bash
 git clone https://github.com/goul4rt/rustdesk-mcp.git
@@ -23,42 +23,43 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-`npm run check` não precisa de Chrome, login nem PC remoto. Para testar de verdade, rode `npm run login`, copie
-`.env.example` para `.env` e registre o seu clone no agente com o comando `node /caminho/para/rustdesk-mcp/server.mjs`.
+`npm run check` needs no Chrome, login or remote PC. To try it for real, run `npm run login`, copy `.env.example` to
+`.env` and add your clone to your agent with the command `node /path/to/rustdesk-mcp/server.mjs`.
 
-## Onde fica cada coisa
+## Where things are
 
-| Arquivo | Conteúdo |
+| File | Contents |
 | --- | --- |
-| `server.mjs` | Ferramentas MCP, conexão e a ponte com o cliente web |
-| `keys.mjs` | Tradução de atalhos (`ctrl+c`) para o formato do RustDesk |
-| `login.mjs` | Janela de login e detecção de que ele foi salvo |
-| `profile.mjs` | Caminhos em `~/.rustdesk-mcp/` e endereço do cliente web |
-| `test/` | Testes com `node --test` |
+| `server.mjs` | MCP tools, connection and the bridge to the web client |
+| `keys.mjs` | Translates shortcuts (`ctrl+c`) to RustDesk's format |
+| `login.mjs` | Login window and detection that the login was saved |
+| `profile.mjs` | Paths in `~/.rustdesk-mcp/` and the web client address |
+| `test/` | Tests with `node --test` |
 
-O servidor não clica na interface do cliente web. Ele chama `window.setByName(...)` e escuta `onRgba` e `onGlobalEvent`,
-a mesma ponte que a interface em Flutter usa. As funções `isolateFromUser`, `installBridge` e `grabFrame` rodam dentro da
-página, então não enxergam variáveis do Node.
+The server does not click on the web client's interface. It calls `window.setByName(...)` and listens to `onRgba` and
+`onGlobalEvent`, the same bridge the Flutter interface uses. The functions `isolateFromUser`, `installBridge` and
+`grabFrame` run inside the page, so they cannot see Node variables.
 
-## Regras que não podem quebrar
+## Rules that must not break
 
-- O teclado, o mouse e a área de transferência de quem assiste nunca chegam ao PC remoto pela janela.
-- Conexão sem criptografia ponta a ponta é recusada.
-- Senha e token de login nunca aparecem em log, mensagem de erro ou resposta de ferramenta.
-- Nada além de mensagens MCP vai para o stdout do servidor. Para depurar, use `console.error`.
+- The viewer's keyboard, mouse and clipboard never reach the remote PC through the window.
+- Connections without end-to-end encryption are refused.
+- The password and login token never appear in logs, error messages or tool responses.
+- Nothing but MCP messages goes to the server's stdout. Use `console.error` to debug.
 
-## Pull request
+## Pull requests
 
-- Uma mudança por PR, com o que muda e por quê. Use `Closes #N` só se resolver a issue inteira.
-- Diga como testou e em qual sistema. O que não rodou, escreva "não testado: ...".
-- Bug vem com um teste que falha na `main` e passa com a correção, quando não depender de um PC remoto.
-- Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `fix: ...`, `feat: ...`, `docs: ...`.
+- One change per PR, saying what changes and why. Use `Closes #N` only if it resolves the whole issue.
+- Say how you tested it and on which system. For what you did not run, write "not tested: ...".
+- A bug fix comes with a test that fails on `main` and passes with the fix, when it does not depend on a remote PC.
+- If you change `README.md`, update `README.pt-BR.md` too. If you do not speak Portuguese, say so in the PR and we will do it.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `fix: ...`, `feat: ...`, `docs: ...`.
 
-## Uso de IA
+## Use of AI
 
-PR feito com ajuda de IA é bem-vindo, sem precisar declarar. Quem abre entende e responde pelo que mandou, e rodou as
-verificações acima. O [`AGENTS.md`](./AGENTS.md) resume estas regras para o agente que você estiver usando.
+PRs made with the help of AI are welcome, with no need to declare it. Whoever opens the PR understands and answers for
+what they sent, and ran the checks above. [`AGENTS.md`](./AGENTS.md) sums up these rules for the agent you are using.
 
-## Licença das contribuições
+## License of contributions
 
-Ao contribuir, você concorda em licenciar sua contribuição sob a [MIT](./LICENSE).
+By contributing, you agree to license your contribution under [MIT](./LICENSE).
